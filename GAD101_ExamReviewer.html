@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAD 101 – Exam Reviewer</title>
+<style>
+  :root {
+    --navy: #1a2a5e;
+    --blue: #2563eb;
+    --light-blue: #dbeafe;
+    --red: #dc2626;
+    --gold: #f59e0b;
+    --green: #059669;
+    --purple: #7c3aed;
+    --orange: #ea580c;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+    color: white; text-align: center; padding: 3rem 1rem 2rem;
+    position: relative; overflow: hidden;
+  }
+  header::before {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 200px; height: 200px; background: rgba(245,158,11,.15); border-radius: 50%;
+  }
+  header::after {
+    content: ''; position: absolute; bottom: -30px; left: -30px;
+    width: 150px; height: 150px; background: rgba(99,102,241,.15); border-radius: 50%;
+  }
+  header h1 { font-size: 2.2rem; font-weight: 900; letter-spacing: 2px; position: relative; }
+  header .sub { font-size: 1rem; opacity: .8; margin-top: .4rem; position: relative; }
+  .pill-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1rem; position: relative; }
+  .pill { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3); color: white; padding: .3rem .9rem; border-radius: 20px; font-size: .78rem; font-weight: 600; }
+  .pill.gold { background: var(--gold); color: #1a1a1a; border-color: var(--gold); }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 200; background: #0f172a;
+    display: flex; flex-wrap: wrap; gap: .3rem; padding: .55rem 1rem;
+    box-shadow: 0 3px 10px rgba(0,0,0,.4); align-items: center;
+  }
+  nav span { color: var(--gold); font-size: .75rem; font-weight: 700; margin-right: .3rem; }
+  nav a {
+    color: #94a3b8; text-decoration: none; font-size: .78rem; font-weight: 600;
+    padding: .28rem .65rem; border-radius: 5px; transition: all .2s;
+  }
+  nav a:hover { background: var(--gold); color: #0f172a; }
+
+  /* PROGRESS / SCORE */
+  .score-bar {
+    background: white; border-bottom: 1px solid var(--border);
+    padding: .7rem 1.5rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  }
+  .score-box { font-size: .85rem; font-weight: 700; }
+  .score-box span { font-size: 1.3rem; color: var(--blue); }
+  #progress-bar { flex: 1; min-width: 150px; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+  #progress-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--blue)); transition: width .4s; border-radius: 4px; }
+  #reset-btn {
+    background: var(--red); color: white; border: none; border-radius: 6px;
+    padding: .35rem .8rem; font-size: .78rem; font-weight: 700; cursor: pointer;
+  }
+  #reset-btn:hover { background: #b91c1c; }
+
+  /* CONTAINER */
+  .container { max-width: 900px; margin: 0 auto; padding: 1.8rem 1.2rem 3rem; }
+
+  /* SECTION HEADERS */
+  .section-block { margin-bottom: 2.5rem; }
+  .section-header {
+    display: flex; align-items: center; gap: .8rem;
+    padding: 1rem 1.4rem; border-radius: 12px 12px 0 0; color: white;
+  }
+  .section-header .snum {
+    width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; font-weight: 900; flex-shrink: 0;
+  }
+  .section-header h2 { font-size: 1.1rem; font-weight: 800; flex: 1; }
+  .section-header .count { background: rgba(255,255,255,.2); padding: .15rem .6rem; border-radius: 12px; font-size: .78rem; font-weight: 700; }
+
+  .section-body { background: white; border-radius: 0 0 12px 12px; border: 1px solid var(--border); border-top: none; padding: 1.2rem; }
+
+  /* INSTRUCTIONS BOX */
+  .instr { background: #f8fafc; border-left: 4px solid var(--blue); padding: .6rem 1rem; border-radius: 0 6px 6px 0; font-size: .82rem; color: var(--muted); margin-bottom: 1.2rem; }
+
+  /* QUESTION CARD */
+  .q-card {
+    border: 1px solid var(--border); border-radius: 10px; margin-bottom: 1rem;
+    overflow: hidden; transition: box-shadow .2s;
+  }
+  .q-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .q-card.correct { border-color: var(--green); background: #f0fdf4; }
+  .q-card.wrong { border-color: var(--red); background: #fef2f2; }
+
+  .q-head {
+    padding: .7rem 1rem; display: flex; align-items: flex-start; gap: .7rem;
+  }
+  .q-num {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .78rem; font-weight: 800; color: white; margin-top: .05rem;
+  }
+  .q-text { font-size: .9rem; font-weight: 600; flex: 1; }
+
+  /* MC Options */
+  .options { padding: .3rem 1rem .8rem 2.8rem; display: grid; gap: .4rem; }
+  .opt {
+    display: flex; align-items: center; gap: .6rem;
+    padding: .45rem .8rem; border-radius: 7px; border: 1.5px solid var(--border);
+    cursor: pointer; font-size: .86rem; transition: all .2s; background: white;
+  }
+  .opt:hover { border-color: var(--blue); background: var(--light-blue); }
+  .opt.selected { border-color: var(--blue); background: var(--light-blue); }
+  .opt.correct-opt { border-color: var(--green) !important; background: #d1fae5 !important; color: #064e3b; font-weight: 600; }
+  .opt.wrong-opt { border-color: var(--red) !important; background: #fee2e2 !important; color: #7f1d1d; }
+  .opt-letter {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .72rem; font-weight: 800; background: #e2e8f0; color: var(--navy);
+  }
+  .opt.selected .opt-letter { background: var(--blue); color: white; }
+  .opt.correct-opt .opt-letter { background: var(--green); color: white; }
+  .opt.wrong-opt .opt-letter { background: var(--red); color: white; }
+
+  /* TF Options */
+  .tf-opts { padding: .3rem 1rem .8rem 2.8rem; display: flex; gap: .6rem; }
+  .tf-btn {
+    padding: .4rem 1.4rem; border-radius: 7px; border: 1.5px solid var(--border);
+    cursor: pointer; font-size: .86rem; font-weight: 700; background: white; transition: all .2s;
+  }
+  .tf-btn:hover { border-color: var(--blue); background: var(--light-blue); }
+  .tf-btn.selected { border-color: var(--blue); background: var(--blue); color: white; }
+  .tf-btn.correct-opt { border-color: var(--green) !important; background: var(--green) !important; color: white !important; }
+  .tf-btn.wrong-opt { border-color: var(--red) !important; background: var(--red) !important; color: white !important; }
+
+  /* Identification */
+  .id-input-wrap { padding: .3rem 1rem .8rem 2.8rem; display: flex; gap: .5rem; align-items: center; }
+  .id-input {
+    flex: 1; padding: .45rem .8rem; border: 1.5px solid var(--border); border-radius: 7px;
+    font-size: .86rem; font-family: inherit; outline: none; transition: border .2s;
+  }
+  .id-input:focus { border-color: var(--blue); }
+  .id-input.correct-input { border-color: var(--green); background: #d1fae5; color: #064e3b; font-weight: 600; }
+  .id-input.wrong-input { border-color: var(--red); background: #fee2e2; }
+  .check-btn {
+    padding: .4rem .9rem; background: var(--navy); color: white;
+    border: none; border-radius: 7px; font-size: .8rem; font-weight: 700; cursor: pointer;
+    white-space: nowrap; transition: background .2s;
+  }
+  .check-btn:hover { background: var(--blue); }
+  .check-btn:disabled { background: #94a3b8; cursor: default; }
+
+  /* Feedback */
+  .feedback {
+    padding: .4rem 1rem .6rem 2.8rem; font-size: .82rem; font-weight: 600; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { color: var(--green); }
+  .feedback.wrong { color: var(--red); }
+  .feedback .correct-ans { color: var(--navy); font-weight: 700; }
+
+  /* Status icon */
+  .status-icon { margin-left: auto; font-size: 1.1rem; }
+
+  /* Essay section */
+  .essay-card { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 1rem; overflow: hidden; }
+  .essay-head { padding: .7rem 1rem; display: flex; align-items: flex-start; gap: .7rem; }
+  .essay-body { padding: 0 1rem .8rem 2.8rem; }
+  .essay-body textarea {
+    width: 100%; min-height: 90px; padding: .6rem .8rem;
+    border: 1.5px solid var(--border); border-radius: 7px; font-size: .85rem;
+    font-family: inherit; resize: vertical; outline: none; transition: border .2s;
+  }
+  .essay-body textarea:focus { border-color: var(--blue); }
+  .guide-btn {
+    margin-top: .5rem; padding: .35rem .8rem; background: var(--purple);
+    color: white; border: none; border-radius: 6px; font-size: .78rem; font-weight: 700; cursor: pointer;
+  }
+  .guide-btn:hover { background: #6d28d9; }
+  .guide-box {
+    display: none; margin-top: .6rem; background: #f5f3ff;
+    border: 1px solid #c4b5fd; border-radius: 8px; padding: .7rem .9rem;
+    font-size: .82rem; color: #4c1d95;
+  }
+  .guide-box.show { display: block; }
+  .guide-box strong { color: #3730a3; }
+
+  /* FINAL SUBMIT */
+  .submit-wrap { text-align: center; padding: 1.5rem 0 .5rem; }
+  #submit-all {
+    background: linear-gradient(135deg, var(--navy), var(--blue)); color: white;
+    border: none; border-radius: 10px; padding: .9rem 2.5rem;
+    font-size: 1rem; font-weight: 800; cursor: pointer; letter-spacing: .5px;
+    box-shadow: 0 4px 15px rgba(37,99,235,.35); transition: all .2s;
+  }
+  #submit-all:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,99,235,.45); }
+
+  /* RESULTS MODAL */
+  #results-modal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6);
+    z-index: 500; align-items: center; justify-content: center; padding: 1rem;
+  }
+  #results-modal.show { display: flex; }
+  .modal-box {
+    background: white; border-radius: 16px; max-width: 480px; width: 100%;
+    padding: 2rem; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    animation: pop .3s ease;
+  }
+  @keyframes pop { from { transform: scale(.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-emoji { font-size: 3.5rem; margin-bottom: .8rem; }
+  .modal-score { font-size: 3rem; font-weight: 900; color: var(--navy); }
+  .modal-sub { color: var(--muted); font-size: .9rem; margin: .4rem 0 1rem; }
+  .grade-badge {
+    display: inline-block; padding: .4rem 1.2rem; border-radius: 20px;
+    font-size: 1.2rem; font-weight: 900; margin-bottom: 1.2rem;
+  }
+  .modal-close {
+    background: var(--navy); color: white; border: none; border-radius: 8px;
+    padding: .6rem 1.6rem; font-size: .9rem; font-weight: 700; cursor: pointer;
+  }
+  .modal-close:hover { background: var(--blue); }
+  .breakdown { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .6rem; margin: 1rem 0; }
+  .bd-item { background: #f8fafc; border-radius: 8px; padding: .5rem; }
+  .bd-item .bdn { font-size: 1.3rem; font-weight: 900; color: var(--blue); }
+  .bd-item .bdl { font-size: .72rem; color: var(--muted); }
+
+  /* LEGEND */
+  .legend { display: flex; flex-wrap: wrap; gap: .8rem; margin-bottom: 1.2rem; }
+  .leg-item { display: flex; align-items: center; gap: .4rem; font-size: .78rem; color: var(--muted); }
+  .leg-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+  footer { background: #0f172a; color: #475569; text-align: center; padding: 1.2rem; font-size: .78rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📝 GAD 101 — EXAM REVIEWER</h1>
+  <p class="sub">Gender and Society · Lessons 5–9 · Practice Examination</p>
+  <div class="pill-row">
+    <span class="pill">📺 L5: Gender & Media</span>
+    <span class="pill">💼 L6: Work, Economy & Politics</span>
+    <span class="pill">⚖️ L7: Gender Law & Dev't</span>
+    <span class="pill">🚨 L8: GBV & Harassment</span>
+    <span class="pill">🌱 L9: Sensitivity & Responsiveness</span>
+    <span class="pill gold">60 Items Total</span>
+  </div>
+</header>
+
+<nav>
+  <span>JUMP TO →</span>
+  <a href="#mc">Multiple Choice</a>
+  <a href="#tf">True or False</a>
+  <a href="#id">Identification</a>
+  <a href="#essay">Essay</a>
+</nav>
+
+<div class="score-bar">
+  <div class="score-box">Score: <span id="live-score">0</span> / <span id="live-total">0</span></div>
+  <div id="progress-bar"><div id="progress-fill" style="width:0%"></div></div>
+  <div class="score-box" style="font-size:.78rem;color:var(--muted)" id="pct-txt">0% answered</div>
+  <button id="reset-btn" onclick="resetAll()">↺ Reset</button>
+</div>
+
+<div class="container">
+
+<!-- ========== MULTIPLE CHOICE ========== -->
+<div class="section-block" id="mc">
+  <div class="section-header" style="background: linear-gradient(135deg,#1d4ed8,#3b82f6)">
+    <div class="snum">A</div>
+    <h2>Multiple Choice</h2>
+    <span class="count">30 items · 1 pt each</span>
+  </div>
+  <div class="section-body">
+    <div class="instr">📌 Choose the letter of the best answer. Click an option to lock in your answer.</div>
+    <div class="legend">
+      <span class="leg-item"><span class="leg-dot" style="background:var(--green)"></span> Correct</span>
+      <span class="leg-item"><span class="leg-dot" style="background:var(--red)"></span> Incorrect</span>
+      <span class="leg-item"><span class="leg-dot" style="background:var(--blue)"></span> Selected</span>
+    </div>
+    <div id="mc-container"></div>
+  </div>
+</div>
+
+<!-- ========== TRUE OR FALSE ========== -->
+<div class="section-block" id="tf">
+  <div class="section-header" style="background: linear-gradient(135deg,#059669,#10b981)">
+    <div class="snum">B</div>
+    <h2>True or False</h2>
+    <span class="count">15 items · 1 pt each</span>
+  </div>
+  <div class="section-body">
+    <div class="instr">📌 Determine whether each statement is TRUE or FALSE. Click your answer.</div>
+    <div id="tf-container"></div>
+  </div>
+</div>
+
+<!-- ========== IDENTIFICATION ========== -->
+<div class="section-block" id="id">
+  <div class="section-header" style="background: linear-gradient(135deg,#7c3aed,#a855f7)">
+    <div class="snum">C</div>
+    <h2>Identification</h2>
+    <span class="count">10 items · 1 pt each</span>
+  </div>
+  <div class="section-body">
+    <div class="instr">📌 Write the term, concept, or law being described. Type your answer then click "Check."</div>
+    <div id="id-container"></div>
+  </div>
+</div>
+
+<!-- ========== ESSAY ========== -->
+<div class="section-block" id="essay">
+  <div class="section-header" style="background: linear-gradient(135deg,#ea580c,#f97316)">
+    <div class="snum">D</div>
+    <h2>Essay / Short Answer</h2>
+    <span class="count">5 items · 1 pt guide each</span>
+  </div>
+  <div class="section-body">
+    <div class="instr">📌 Answer each question in 3–5 sentences. Write your answer in the box, then click "Show Guide" to compare with the key points.</div>
+    <div id="essay-container"></div>
+  </div>
+</div>
+
+<div class="submit-wrap">
+  <button id="submit-all" onclick="submitAll()">🎯 Calculate My Score</button>
+</div>
+
+</div><!-- end container -->
+
+<!-- RESULTS MODAL -->
+<div id="results-modal">
+  <div class="modal-box">
+    <div class="modal-emoji" id="modal-emoji">🎉</div>
+    <div class="modal-score" id="modal-score">0 / 55</div>
+    <div class="modal-sub">Multiple Choice + True or False + Identification</div>
+    <div class="grade-badge" id="grade-badge"></div>
+    <div class="breakdown" id="breakdown"></div>
+    <p style="font-size:.82rem;color:var(--muted);margin-bottom:1rem">Essay items are self-scored. Review the guide answers for full evaluation.</p>
+    <button class="modal-close" onclick="closeModal()">Close & Review</button>
+  </div>
+</div>
+
+<footer>GAD 101 – Gender and Society | Exam Reviewer | For Study Purposes Only</footer>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const MC_QUESTIONS = [
+  // LESSON 5
+  { lesson:5, q:"What does 'gender representation' in media refer to?", opts:["How many genders exist in society","How genders are portrayed across media platforms","The number of women in film productions","Legal standards for media content"], ans:1 },
+  { lesson:5, q:"Which of the following is an example of media REINFORCING gender stereotypes?", opts:["A woman CEO featured in a leadership documentary","Male influencers promoting skincare routines","Beauty filters promoting a 'perfect' appearance standard","A news segment on equal pay advocacy"], ans:2 },
+  { lesson:5, q:"What is 'media literacy'?", opts:["The ability to read and write about media","The legal right to access the internet","The ability to access, analyze, evaluate, and create media","A government program for journalism education"], ans:2 },
+  { lesson:5, q:"Applying a 'gender lens' to media means:", opts:["Focusing only on female characters in films","Being aware of gender bias and inequality in media content","Watching films with a feminist agenda","Avoiding all media with gender roles"], ans:1 },
+  { lesson:5, q:"Which of the following is NOT a form of gender-based online harassment?", opts:["Cyberbullying","Body shaming","Sharing educational gender equality posts","Gender-based hate speech"], ans:2 },
+  { lesson:5, q:"Why does online gender-based harassment occur? Choose the BEST answer.", opts:["Because social media platforms are too expensive","Due to anonymity, lack of accountability, and existing gender biases","Because men are naturally more aggressive online","Due to poor internet connection"], ans:1 },
+  // LESSON 6
+  { lesson:6, q:"The gender wage gap refers to:", opts:["The difference in working hours between men and women","The difference in average earnings between men and women","The number of women unemployed annually","The gap between skilled and unskilled workers"], ans:1 },
+  { lesson:6, q:"Which cause of the gender wage gap refers to women being concentrated in lower-paying jobs?", opts:["Unpaid Carework","Career Interruptions","Occupational Segregation","Discrimination and Bias"], ans:2 },
+  { lesson:6, q:"Maternity leave and family responsibilities affecting long-term earnings is classified as:", opts:["Occupational Segregation","Unpaid Carework","Career Interruptions","Discrimination and Bias"], ans:2 },
+  { lesson:6, q:"Which of the following is an impact of the gender wage gap?", opts:["Increased political representation of women","Higher savings and financial independence","Increased vulnerability to poverty especially for single mothers","Equal access to leadership roles"], ans:2 },
+  { lesson:6, q:"What is a major challenge women face in accessing leadership and governance positions?", opts:["Lack of interest in politics","Too many other women already in positions","Gender stereotypes viewing leadership as a 'male' trait","Shortage of educational opportunities"], ans:2 },
+  { lesson:6, q:"Nation-building requires the active participation of all genders because it:", opts:["Reduces the need for laws","Brings diverse perspectives and leads to more inclusive policies","Limits the role of men in governance","Makes countries economically independent"], ans:1 },
+  // LESSON 7
+  { lesson:7, q:"Which Republic Act is known as the Magna Carta of Women?", opts:["RA 7877","RA 9262","RA 9710","RA 11313"], ans:2 },
+  { lesson:7, q:"RA 11313 or the Safe Spaces Act is also called:", opts:["Bawal Bastos Law","Anti-VAWC Act","Anti-Trafficking Act","Magna Carta of Women"], ans:0 },
+  { lesson:7, q:"The Anti-Violence Against Women and Children Act is:", opts:["RA 7877","RA 9262","RA 10354","RA 10175"], ans:1 },
+  { lesson:7, q:"What does 'Gender and Development' (GAD) primarily focus on?", opts:["Providing financial aid to women only","Addressing unequal power relations through policy and social change","Teaching men to do housework","Increasing the birth rate in developing countries"], ans:1 },
+  { lesson:7, q:"How does GAD differ from the older 'Women in Development' (WID) approach?", opts:["GAD focuses only on women; WID includes all genders","GAD treats women as beneficiaries; WID challenges power structures","GAD addresses structural inequalities; WID focused only on women as beneficiaries","WID is more effective than GAD in policy implementation"], ans:2 },
+  { lesson:7, q:"Gender mainstreaming means:", opts:["Making gender a separate department in the government","Integrating gender perspective into all policies, programs, and institutions","Promoting only women to leadership positions","Banning gender discrimination in advertising"], ans:1 },
+  // LESSON 8
+  { lesson:8, q:"Gender-Based Violence (GBV) refers to:", opts:["Violence that only affects women","Harmful acts based on gender, gender identity, or sexual orientation","Physical violence in schools and workplaces only","Emotional abuse between siblings"], ans:1 },
+  { lesson:8, q:"Sexual harassment is BEST defined as:", opts:["Any form of physical violence in the workplace","Unwanted sexual behavior that makes someone feel uncomfortable, threatened, or unsafe","A disagreement between two co-workers","Romantic advances that are openly communicated"], ans:1 },
+  { lesson:8, q:"A classmate sending you unsolicited sexual photos online is an example of:", opts:["Verbal sexual harassment","Non-verbal sexual harassment","Physical sexual harassment","Online sexual harassment"], ans:3 },
+  { lesson:8, q:"Which of the following best describes the principle of consent?", opts:["Consent is assumed unless the person explicitly says no","Silence means the person agrees","Consent must be freely given, clear, and can be withdrawn anytime","Consent is only needed for physical contact"], ans:2 },
+  { lesson:8, q:"Which strategy involves a witness stepping in to stop or interrupt a harassment situation?", opts:["Assertive Communication","Awareness and Education","Bystander Intervention","Building Safe Spaces"], ans:2 },
+  { lesson:8, q:"Where can a victim of domestic abuse in the Philippines first seek a protection order?", opts:["The Supreme Court","The Commission on Human Rights","The Department of Education","The Barangay (Barangay Protection Order)"], ans:3 },
+  { lesson:8, q:"The PNP's Women and Children Protection Desk (WCPD) handles cases involving:", opts:["Traffic violations by women","Sexual harassment, domestic abuse, child abuse, and gender violence","Labor disputes involving female workers","Scholarship applications for women"], ans:1 },
+  { lesson:8, q:"Which Republic Act specifically addresses sexual harassment in workplaces and schools?", opts:["RA 9262","RA 7877","RA 11313","RA 9710"], ans:1 },
+  // LESSON 9
+  { lesson:9, q:"Which BEST describes gender sensitivity?", opts:["Taking action to address gender inequalities","The ability to recognize gender issues, inequalities, and biases","Enforcing equal pay in the workplace","Creating laws that protect women's rights"], ans:1 },
+  { lesson:9, q:"Gender responsiveness differs from gender sensitivity in that it:", opts:["Focuses on awareness rather than action","Is concerned only with women's issues","Involves taking action and creating solutions to gender inequalities","Is only practiced in educational institutions"], ans:2 },
+  { lesson:9, q:"Using the term 'chairperson' instead of 'chairman' is an example of:", opts:["Gender Bias","Inclusive Language","Gender Stereotyping","Occupational Segregation"], ans:1 },
+  { lesson:9, q:"The belief that 'men should not cry' is an example of:", opts:["Gender Identity","Gender Responsiveness","A Gender Stereotype","Inclusive Communication"], ans:2 },
+];
+
+const TF_QUESTIONS = [
+  { lesson:5, q:"Media can both reinforce and challenge gender stereotypes.", ans:true },
+  { lesson:5, q:"Applying a gender lens means only analyzing content about women.", ans:false },
+  { lesson:5, q:"Online harassment can lead to emotional distress, low self-esteem, and mental health challenges.", ans:true },
+  { lesson:6, q:"The gender wage gap means women earn more than men on average.", ans:false },
+  { lesson:6, q:"Occupational segregation is when women are concentrated in lower-paying sectors of work.", ans:true },
+  { lesson:6, q:"Nation-building only requires the participation of men since they hold political power.", ans:false },
+  { lesson:7, q:"RA 9262 is the law that protects women and children from violence by intimate partners.", ans:true },
+  { lesson:7, q:"Gender mainstreaming means creating a separate office exclusively for women's concerns.", ans:false },
+  { lesson:7, q:"The Magna Carta of Women (RA 9710) ensures the rights of Filipino women in all areas of life.", ans:true },
+  { lesson:8, q:"Sexual harassment can only happen through physical contact.", ans:false },
+  { lesson:8, q:"Silence from the other person always means consent.", ans:false },
+  { lesson:8, q:"A bystander can help stop harassment by interrupting the situation safely or reporting it.", ans:true },
+  { lesson:9, q:"Gender sensitivity focuses on understanding problems, while gender responsiveness focuses on solving them.", ans:true },
+  { lesson:9, q:"Gender identity and gender expression refer to the same thing.", ans:false },
+  { lesson:9, q:"Using inclusive language helps promote respect and equality in communication.", ans:true },
+];
+
+const ID_QUESTIONS = [
+  { lesson:5, q:"The ability to access, analyze, evaluate, and create media with awareness of gender bias.", ans:"Media Literacy", alts:["media literacy"] },
+  { lesson:6, q:"The difference in average earnings between men and women for similar work.", ans:"Gender Wage Gap", alts:["gender wage gap","wage gap"] },
+  { lesson:6, q:"When women spend more time on household duties, limiting their career advancement.", ans:"Unpaid Carework", alts:["unpaid carework","unpaid care work"] },
+  { lesson:7, q:"The Republic Act known as the 'Bawal Bastos Law' that addresses gender-based harassment in public and online spaces.", ans:"RA 11313", alts:["ra 11313","republic act 11313","safe spaces act"] },
+  { lesson:7, q:"The process of integrating gender perspective into all policies, programs, and institutional decisions.", ans:"Gender Mainstreaming", alts:["gender mainstreaming"] },
+  { lesson:8, q:"Harmful acts directed at individuals based on their gender, gender identity, or sexual orientation.", ans:"Gender-Based Violence", alts:["gender-based violence","gbv","gender based violence"] },
+  { lesson:8, q:"Giving clear, voluntary, and informed agreement to engage in an activity.", ans:"Consent", alts:["consent"] },
+  { lesson:8, q:"A protection order that can be issued at the community level to stop an abuser from approaching the victim.", ans:"Barangay Protection Order", alts:["barangay protection order","bpo"] },
+  { lesson:9, q:"Unfair treatment or assumptions about a person based solely on their gender.", ans:"Gender Bias", alts:["gender bias"] },
+  { lesson:9, q:"Expectations placed on individuals based on society's beliefs about how each gender should behave.", ans:"Gender Roles", alts:["gender roles"] },
+];
+
+const ESSAY_QUESTIONS = [
+  { lesson:5, q:"Explain how media can both reinforce and challenge gender stereotypes. Give one concrete example of each.", guide:"<strong>Key Points:</strong><br>• <em>Reinforcing:</em> Beauty filters and 'perfect appearance' trends, gendered product categories ('for girls'/'for boys'), women depicted only in domestic roles.<br>• <em>Challenging:</em> Male influencers promoting self-care, women in leadership/career content, positive LGBTQ+ portrayals.<br>• <em>Connection:</em> Media shapes cultural norms, gender roles, and attitudes toward equality." },
+  { lesson:6, q:"Describe two causes of the gender wage gap and explain how they are connected to limited access to leadership roles.", guide:"<strong>Key Points:</strong><br>• <em>Cause 1 – Occupational Segregation:</em> Women are concentrated in lower-paying fields (caregiving, teaching), reducing their overall earning power.<br>• <em>Cause 2 – Career Interruptions:</em> Maternity and family responsibilities disrupt career progression, limiting promotion and seniority.<br>• <em>Connection to leadership:</em> Lower earnings and interrupted careers reduce the resources, experience, and opportunities needed to access decision-making and leadership positions." },
+  { lesson:7, q:"What is the difference between the Women in Development (WID) approach and the Gender and Development (GAD) approach? Why is GAD considered more effective?", guide:"<strong>Key Points:</strong><br>• <em>WID:</em> Focused only on women as beneficiaries of development; did not challenge unequal power structures or societal norms.<br>• <em>GAD:</em> Addresses root causes of gender inequality; involves all genders; aims to transform structures and power relations that create inequality.<br>• <em>Why GAD is better:</em> It goes beyond individual women and targets systemic change, making it more comprehensive and long-lasting." },
+  { lesson:8, q:"A classmate of yours witnesses a teacher making repeated inappropriate comments about another student's appearance. What should the classmate do? Apply the concepts from Lesson 8.", guide:"<strong>Key Points:</strong><br>• Identify the situation: This is verbal sexual harassment under RA 7877 (Anti-Sexual Harassment Act) and RA 11313 (Safe Spaces Act).<br>• <em>Bystander Intervention:</em> The classmate can safely interrupt the situation, distract the offender, or stay beside the victim.<br>• <em>Report:</em> The classmate should report the incident to the school's guidance office, GAD office, or complaint committee.<br>• <em>Support:</em> Offer emotional support to the victim and encourage them to speak up — victims have the right to report safely and maintain confidentiality." },
+  { lesson:9, q:"How can you personally practice gender sensitivity and gender responsiveness in your daily life as a student? Give at least three specific examples.", guide:"<strong>Key Points:</strong><br>• <em>Sensitivity (awareness):</em> Recognize when classmates are excluded based on gender; notice when jokes or language are sexist or exclusionary.<br>• <em>Responsiveness (action):</em><br>&nbsp;&nbsp;1. Use inclusive language (e.g., 'chairperson' instead of 'chairman').<br>&nbsp;&nbsp;2. Respect classmates' gender identities and use their preferred pronouns.<br>&nbsp;&nbsp;3. Speak up or report when witnessing gender-based discrimination or harassment.<br>&nbsp;&nbsp;4. Promote fair participation in group work regardless of gender." },
+];
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let mcAnswers = new Array(MC_QUESTIONS.length).fill(null);
+let tfAnswers = new Array(TF_QUESTIONS.length).fill(null);
+let idAnswers = new Array(ID_QUESTIONS.length).fill(null);
+let idChecked = new Array(ID_QUESTIONS.length).fill(false);
+let totalAutoScore = 0;
+let answeredCount = 0;
+const TOTAL_AUTO = MC_QUESTIONS.length + TF_QUESTIONS.length + ID_QUESTIONS.length;
+
+const LESSON_COLORS = {5:'#ef4444',6:'#7c3aed',7:'#059669',8:'#1d4ed8',9:'#f59e0b'};
+
+function getLessonColor(l){ return LESSON_COLORS[l]||'#334155'; }
+
+// ─── RENDER MC ───────────────────────────────────────────────────────────────
+function renderMC(){
+  const cont = document.getElementById('mc-container');
+  MC_QUESTIONS.forEach((q,i)=>{
+    const card = document.createElement('div');
+    card.className='q-card'; card.id=`mc-${i}`;
+    const letters=['A','B','C','D'];
+    card.innerHTML=`
+      <div class="q-head">
+        <div class="q-num" style="background:${getLessonColor(q.lesson)}">${i+1}</div>
+        <div class="q-text">${q.q} <em style="font-size:.72rem;color:var(--muted)">[L${q.lesson}]</em></div>
+        <div class="status-icon" id="mc-icon-${i}"></div>
+      </div>
+      <div class="options">
+        ${q.opts.map((o,j)=>`
+          <div class="opt" id="mc-opt-${i}-${j}" onclick="selectMC(${i},${j})">
+            <div class="opt-letter">${letters[j]}</div>
+            <span>${o}</span>
+          </div>`).join('')}
+      </div>
+      <div class="feedback" id="mc-fb-${i}"></div>
+    `;
+    cont.appendChild(card);
+  });
+}
+
+function selectMC(qi,oi){
+  if(mcAnswers[qi]!==null) return; // already answered
+  mcAnswers[qi]=oi;
+  const q=MC_QUESTIONS[qi];
+  // clear prev selection
+  q.opts.forEach((_,j)=>{
+    document.getElementById(`mc-opt-${qi}-${j}`).classList.remove('selected');
+  });
+  const correct = oi===q.ans;
+  const card=document.getElementById(`mc-${qi}`);
+  const fb=document.getElementById(`mc-fb-${qi}`);
+  const icon=document.getElementById(`mc-icon-${qi}`);
+
+  document.getElementById(`mc-opt-${qi}-${oi}`).classList.add(correct?'correct-opt':'wrong-opt');
+  if(!correct) document.getElementById(`mc-opt-${qi}-${q.ans}`).classList.add('correct-opt');
+  card.classList.add(correct?'correct':'wrong');
+  fb.textContent= correct ? '✅ Correct!' : `❌ Incorrect. Correct answer: ${['A','B','C','D'][q.ans]}. ${q.opts[q.ans]}`;
+  fb.className=`feedback show ${correct?'correct':'wrong'}`;
+  icon.textContent=correct?'✅':'❌';
+
+  answeredCount++; updateBar();
+}
+
+// ─── RENDER TF ───────────────────────────────────────────────────────────────
+function renderTF(){
+  const cont=document.getElementById('tf-container');
+  TF_QUESTIONS.forEach((q,i)=>{
+    const card=document.createElement('div');
+    card.className='q-card'; card.id=`tf-${i}`;
+    card.innerHTML=`
+      <div class="q-head">
+        <div class="q-num" style="background:${getLessonColor(q.lesson)}">${i+1}</div>
+        <div class="q-text">${q.q} <em style="font-size:.72rem;color:var(--muted)">[L${q.lesson}]</em></div>
+        <div class="status-icon" id="tf-icon-${i}"></div>
+      </div>
+      <div class="tf-opts">
+        <button class="tf-btn" id="tf-true-${i}" onclick="selectTF(${i},true)">TRUE</button>
+        <button class="tf-btn" id="tf-false-${i}" onclick="selectTF(${i},false)">FALSE</button>
+      </div>
+      <div class="feedback" id="tf-fb-${i}"></div>
+    `;
+    cont.appendChild(card);
+  });
+}
+
+function selectTF(qi,val){
+  if(tfAnswers[qi]!==null) return;
+  tfAnswers[qi]=val;
+  const q=TF_QUESTIONS[qi];
+  const correct=val===q.ans;
+  const tBtn=document.getElementById(`tf-true-${qi}`);
+  const fBtn=document.getElementById(`tf-false-${qi}`);
+  const chosen=val?tBtn:fBtn;
+  const other=val?fBtn:tBtn;
+  chosen.classList.add(correct?'correct-opt':'wrong-opt');
+  if(!correct) other.classList.add('correct-opt');
+  const card=document.getElementById(`tf-${qi}`);
+  card.classList.add(correct?'correct':'wrong');
+  const fb=document.getElementById(`tf-fb-${qi}`);
+  fb.textContent=correct?'✅ Correct!':`❌ Incorrect. The correct answer is: ${q.ans?'TRUE':'FALSE'}.`;
+  fb.className=`feedback show ${correct?'correct':'wrong'}`;
+  document.getElementById(`tf-icon-${qi}`).textContent=correct?'✅':'❌';
+  answeredCount++; updateBar();
+}
+
+// ─── RENDER ID ───────────────────────────────────────────────────────────────
+function renderID(){
+  const cont=document.getElementById('id-container');
+  ID_QUESTIONS.forEach((q,i)=>{
+    const card=document.createElement('div');
+    card.className='q-card'; card.id=`id-${i}`;
+    card.innerHTML=`
+      <div class="q-head">
+        <div class="q-num" style="background:${getLessonColor(q.lesson)}">${i+1}</div>
+        <div class="q-text">${q.q} <em style="font-size:.72rem;color:var(--muted)">[L${q.lesson}]</em></div>
+        <div class="status-icon" id="id-icon-${i}"></div>
+      </div>
+      <div class="id-input-wrap">
+        <input class="id-input" id="id-inp-${i}" type="text" placeholder="Type your answer here…" onkeydown="if(event.key==='Enter')checkID(${i})">
+        <button class="check-btn" id="id-btn-${i}" onclick="checkID(${i})">Check ✓</button>
+      </div>
+      <div class="feedback" id="id-fb-${i}"></div>
+    `;
+    cont.appendChild(card);
+  });
+}
+
+function checkID(qi){
+  if(idChecked[qi]) return;
+  const inp=document.getElementById(`id-inp-${qi}`);
+  const val=inp.value.trim().toLowerCase();
+  if(!val) return;
+  const q=ID_QUESTIONS[qi];
+  const correct=[q.ans.toLowerCase(),...(q.alts||[])].some(a=>val===a||val.includes(a)||a.includes(val));
+  idChecked[qi]=true; idAnswers[qi]=val;
+  inp.classList.add(correct?'correct-input':'wrong-input');
+  inp.disabled=true;
+  document.getElementById(`id-btn-${qi}`).disabled=true;
+  const card=document.getElementById(`id-${qi}`);
+  card.classList.add(correct?'correct':'wrong');
+  const fb=document.getElementById(`id-fb-${qi}`);
+  fb.textContent=correct?'✅ Correct!':`❌ Incorrect. Answer: ${q.ans}`;
+  fb.className=`feedback show ${correct?'correct':'wrong'}`;
+  document.getElementById(`id-icon-${qi}`).textContent=correct?'✅':'❌';
+  answeredCount++; updateBar();
+}
+
+// ─── RENDER ESSAY ────────────────────────────────────────────────────────────
+function renderEssay(){
+  const cont=document.getElementById('essay-container');
+  ESSAY_QUESTIONS.forEach((q,i)=>{
+    const card=document.createElement('div');
+    card.className='essay-card';
+    card.innerHTML=`
+      <div class="essay-head">
+        <div class="q-num" style="background:${getLessonColor(q.lesson)}">${i+1}</div>
+        <div class="q-text">${q.q} <em style="font-size:.72rem;color:var(--muted)">[L${q.lesson}]</em></div>
+      </div>
+      <div class="essay-body">
+        <textarea placeholder="Write your answer here…"></textarea>
+        <br>
+        <button class="guide-btn" onclick="toggleGuide(this)">📋 Show Guide Answer</button>
+        <div class="guide-box">${q.guide}</div>
+      </div>
+    `;
+    cont.appendChild(card);
+  });
+}
+
+function toggleGuide(btn){
+  const box=btn.nextElementSibling;
+  box.classList.toggle('show');
+  btn.textContent=box.classList.contains('show')?'🙈 Hide Guide Answer':'📋 Show Guide Answer';
+}
+
+// ─── SCORING ────────────────────────────────────────────────────────────────
+function updateBar(){
+  const pct=Math.round(answeredCount/TOTAL_AUTO*100);
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('pct-txt').textContent=pct+'% answered';
+
+  let sc=0;
+  mcAnswers.forEach((a,i)=>{ if(a!==null&&a===MC_QUESTIONS[i].ans) sc++; });
+  tfAnswers.forEach((a,i)=>{ if(a!==null&&a===TF_QUESTIONS[i].ans) sc++; });
+  idChecked.forEach((checked,i)=>{
+    if(checked){
+      const val=idAnswers[i].toLowerCase();
+      const q=ID_QUESTIONS[i];
+      if([q.ans.toLowerCase(),...(q.alts||[])].some(a=>val===a||val.includes(a)||a.includes(val))) sc++;
+    }
+  });
+  totalAutoScore=sc;
+  document.getElementById('live-score').textContent=sc;
+  document.getElementById('live-total').textContent=answeredCount;
+}
+
+function submitAll(){
+  // force-check any unanswered IDs
+  ID_QUESTIONS.forEach((_,i)=>{ if(!idChecked[i]&&document.getElementById(`id-inp-${i}`).value.trim()) checkID(i); });
+
+  let mcSc=0,tfSc=0,idSc=0;
+  mcAnswers.forEach((a,i)=>{ if(a!==null&&a===MC_QUESTIONS[i].ans) mcSc++; });
+  tfAnswers.forEach((a,i)=>{ if(a!==null&&a===TF_QUESTIONS[i].ans) tfSc++; });
+  idChecked.forEach((checked,i)=>{
+    if(checked){
+      const val=idAnswers[i].toLowerCase();
+      const q=ID_QUESTIONS[i];
+      if([q.ans.toLowerCase(),...(q.alts||[])].some(a=>val===a||val.includes(a)||a.includes(val))) idSc++;
+    }
+  });
+  const total=mcSc+tfSc+idSc;
+  const pct=Math.round(total/TOTAL_AUTO*100);
+  let emoji='😟',grade='',color='#dc2626';
+  if(pct>=95){emoji='🏆';grade='EXCELLENT';color='#059669';}
+  else if(pct>=85){emoji='🎉';grade='VERY GOOD';color='#2563eb';}
+  else if(pct>=75){emoji='👍';grade='GOOD';color='#f59e0b';}
+  else if(pct>=60){emoji='📚';grade='PASSING';color='#ea580c';}
+  else{emoji='😟';grade='NEEDS REVIEW';color='#dc2626';}
+
+  document.getElementById('modal-emoji').textContent=emoji;
+  document.getElementById('modal-score').textContent=`${total} / ${TOTAL_AUTO}`;
+  document.getElementById('grade-badge').textContent=`${grade} — ${pct}%`;
+  document.getElementById('grade-badge').style.cssText=`background:${color}15;color:${color};border:2px solid ${color};`;
+  document.getElementById('breakdown').innerHTML=`
+    <div class="bd-item"><div class="bdn">${mcSc}/${MC_QUESTIONS.length}</div><div class="bdl">Multiple Choice</div></div>
+    <div class="bd-item"><div class="bdn">${tfSc}/${TF_QUESTIONS.length}</div><div class="bdl">True or False</div></div>
+    <div class="bd-item"><div class="bdn">${idSc}/${ID_QUESTIONS.length}</div><div class="bdl">Identification</div></div>
+  `;
+  document.getElementById('results-modal').classList.add('show');
+}
+
+function closeModal(){ document.getElementById('results-modal').classList.remove('show'); }
+
+function resetAll(){
+  if(!confirm('Reset all answers? This cannot be undone.')) return;
+  location.reload();
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+renderMC(); renderTF(); renderID(); renderEssay();
+</script>
+</body>
+</html>
